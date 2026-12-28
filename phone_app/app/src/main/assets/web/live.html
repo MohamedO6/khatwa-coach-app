@@ -5,26 +5,35 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Khatwa Coach</title>
   <link rel="icon" href="./icon.svg">
-  <script type="module" crossorigin src="./assets/live-C5Go5O-4.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/live-DzGzYm8V.css">
+  <script type="module" crossorigin src="./assets/live-BjjPiQ0C.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/live-QIJQTqI2.css">
 </head>
-<body class="live">
-  <canvas id="stage" aria-label="A 3D person copying the movement that the phone recognizes"></canvas>
+<body>
+  <div id="glow"></div>
+  <div id="scene" aria-hidden="true">
+    <div id="giant"></div>
+    <svg id="ring" viewBox="0 0 200 200"><circle class="track" cx="100" cy="100" r="94"/><circle class="part" cx="100" cy="100" r="94" pathLength="100"/></svg>
+    <canvas id="stage"></canvas>
+  </div>
+  <canvas id="wave" aria-hidden="true"></canvas>
+  <canvas id="party" aria-hidden="true"></canvas>
   <form id="connect">
     <h1>Khatwa Coach</h1>
-    <p>Five exercises. No buttons. The phone in your pocket counts.</p>
+    <p>Five exercises. The phone in your pocket counts.</p>
     <label for="code">Code on the phone</label>
-    <input id="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" required>
-    <button>Connect</button>
+    <div><input id="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" required><button>Connect</button></div>
     <p id="problem" role="alert"></p>
   </form>
-  <main id="copy" aria-live="polite" hidden></main>
+  <main hidden>
+    <b>Khatwa Coach</b>
+    <h1 id="now"></h1>
+    <p id="goal" role="status"></p>
+  </main>
   <div id="tools" hidden>
+    <button id="bright" aria-pressed="false">Bright room</button>
     <button id="voice" aria-pressed="true">Voice on</button>
     <button id="guard" aria-pressed="false" title="Rings when the person stops sitting">Alarm off</button>
   </div>
-  <ul id="cards" aria-label="Workout" hidden></ul>
-  <div id="finish" role="status" hidden>Workout complete</div>
-  <section id="history" aria-label="Session so far" hidden></section>
+  <ul id="sets" hidden></ul>
 </body>
 </html>

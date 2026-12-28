@@ -34,6 +34,10 @@ public final class Session {
         seconds = new double[model.classes.length];
     }
 
+    private String goals = "{}";                        // today's goals as JSON, for the page on the laptop
+
+    public synchronized void setGoals(String json) { goals = json; }
+
     /** Starts a new workout with the same model. */
     public void reset() {
         sensors.restart();
@@ -156,7 +160,7 @@ public final class Session {
         }
         text.append("},\"repetitions\":{");
         for (int i = 0; i < counters.length; i++) text.append(i > 0 ? "," : "").append('"').append(counters[i].activity).append("\":").append(repetitions[i] / counters[i].movements);
-        text.append("},\"classes\":\"").append(String.join(",", model.classes)).append("\",\"timeline\":\"").append(timeline.substring(Math.max(0, timeline.length() - 240)));
+        text.append("},\"goals\":").append(goals).append(",\"classes\":\"").append(String.join(",", model.classes)).append("\",\"timeline\":\"").append(timeline.substring(Math.max(0, timeline.length() - 240)));
         return text.append(String.format(Locale.US, "\",\"walkGoal\":%d,\"stairsGoal\":%d,\"longestStill\":%.0f}", walkGoal, stairsGoal, longestStill)).toString();
     }
 }

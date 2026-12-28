@@ -78,6 +78,7 @@ public final class MotionService extends Service implements SensorEventListener 
     private void load() {
         try {
             Session created = new Session(new Model(getAssets().open("model.bin")));
+            created.setGoals(new org.json.JSONObject(goals).toString());
             page = new WebPage(created, name -> getAssets().open("web/" + name), code, PORT);
             session = created;
             listen(Sensor.TYPE_GRAVITY);
