@@ -18,7 +18,9 @@ import android.os.IBinder;
 import android.os.PowerManager;
 import java.io.IOException;
 import java.security.SecureRandom;
+import java.util.HashMap;
 import java.util.Locale;
+import java.util.Map;
 import khatwa.Model;
 import khatwa.SensorWindow;
 import khatwa.Session;
@@ -29,12 +31,15 @@ public final class MotionService extends Service implements SensorEventListener 
     static final int PORT = 8080;
     static volatile Session session;        // read by the screen
     static volatile String code = "", error = "";
-    static volatile int walkGoal = 60, stairsGoal = 30;
+    static volatile long began;             // when this workout started, in milliseconds
+    static volatile boolean voice = true;
+    static volatile Map<String, Integer> goals = new HashMap<>();
 
     private HandlerThread sensorThread, modelThread;
     private Handler modelHandler;
     private PowerManager.WakeLock awake;
     private WebPage page;
+    private Coach coach;
 
     @Override public IBinder onBind(Intent intent) { return null; }
 
@@ -56,6 +61,8 @@ public final class MotionService extends Service implements SensorEventListener 
 
     private void begin() {
         error = "";
+        began = System.currentTimeMillis();
+        coach = new Coach(this);
         code = String.format(Locale.US, "%06d", new SecureRandom().nextInt(1000000));
         awake = getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "khatwa:session");
         awake.acquire(2 * 60 * 60 * 1000L);
@@ -71,7 +78,6 @@ public final class MotionService extends Service implements SensorEventListener 
     private void load() {
         try {
             Session created = new Session(new Model(getAssets().open("model.bin")));
-            created.setGoals(walkGoal, stairsGoal);
             page = new WebPage(created, name -> getAssets().open("web/" + name), code, PORT);
             session = created;
             listen(Sensor.TYPE_GRAVITY);
@@ -97,6 +103,7 @@ public final class MotionService extends Service implements SensorEventListener 
         Session running = session;
         if (running == null) return;
         running.update();
+        coach.follow(running, goals, voice);
         modelHandler.postDelayed(this::classify, 200);
     }
 
@@ -113,6 +120,7 @@ public final class MotionService extends Service implements SensorEventListener 
     @Override public void onDestroy() {
         getSystemService(SensorManager.class).unregisterListener(this);
         session = null;
+        if (coach != null) coach.close();
         if (modelThread != null) {
             modelHandler.removeCallbacksAndMessages(null);
             modelHandler.post(() -> { if (page != null) page.close(); });
