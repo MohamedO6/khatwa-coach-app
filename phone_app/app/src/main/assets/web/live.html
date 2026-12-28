@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Khatwa Coach</title>
+  <link rel="icon" href="./icon.svg">
+  <script type="module" crossorigin src="./assets/live--z1gNFib.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/live-DzGzYm8V.css">
+</head>
+<body class="live">
+  <canvas id="stage" aria-label="A 3D person copying the movement that the phone recognizes"></canvas>
+  <form id="connect">
+    <h1>Khatwa Coach</h1>
+    <p>Five exercises. No buttons. The phone in your pocket counts.</p>
+    <label for="code">Code on the phone</label>
+    <input id="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" required>
+    <button>Connect</button>
+    <p id="problem" role="alert"></p>
+  </form>
+  <main id="copy" aria-live="polite" hidden></main>
+  <div id="tools" hidden>
+    <button id="voice" aria-pressed="true">Voice on</button>
+    <button id="guard" aria-pressed="false" title="Rings when the person stops sitting">Alarm off</button>
+  </div>
+  <ul id="cards" aria-label="Workout" hidden></ul>
+  <div id="finish" role="status" hidden>Workout complete</div>
+  <section id="history" aria-label="Session so far" hidden></section>
+</body>
+</html>
