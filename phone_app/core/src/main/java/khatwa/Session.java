@@ -41,12 +41,12 @@ public final class Session {
     private int chosen = -1;                            // the exercise that the person picked, or -1: the model finds it
 
     /**
-     * Pick mode: only this exercise counts. The model still decides whether the person is exercising at all,
+     * Pick mode: only this exercise counts. The six activities of the course can be picked too; they count time. The model still decides whether the person is exercising at all,
      * so walking to the mat adds nothing. An empty name goes back to finding the exercise.
      */
     public synchronized boolean choose(String exercise) {
         int found = -1;
-        for (int i = 0; i < model.classes.length; i++) if (model.classes[i].equals(exercise) && exercise(i)) found = i;
+        for (int i = 0; i < model.classes.length; i++) if (model.classes[i].equals(exercise)) found = i;
         if (found < 0 && !exercise.isEmpty()) return false;
         chosen = found;
         current = certain = -1;
@@ -107,6 +107,7 @@ public final class Session {
     private void count(double time, double alongPhone, double vertical) {
         for (int i = 0; i < counters.length; i++) {
             if (!counters[i].add(time, alongPhone, vertical)) continue;
+            if (chosen >= 0 && !exercise(chosen)) continue;
             if (certain >= 0 && model.classes[certain].equals(counters[i].activity)) repetitions[i]++;
             else uncounted[i].add(time);
         }
@@ -115,7 +116,7 @@ public final class Session {
     private void countEarlier(double windowEnd) {
         for (int i = 0; i < counters.length; i++) {
             while (!uncounted[i].isEmpty() && uncounted[i].getFirst() < windowEnd - Counter.LOOK_BACK) uncounted[i].removeFirst();
-            if (certain < 0 || !model.classes[certain].equals(counters[i].activity)) continue;
+            if (certain < 0 || (chosen >= 0 && !exercise(chosen)) || !model.classes[certain].equals(counters[i].activity)) continue;
             repetitions[i] += uncounted[i].size();
             uncounted[i].clear();
         }
@@ -151,7 +152,7 @@ public final class Session {
         int best = Model.best(average);
         int previous = current;
         current = average[best] >= SURE ? best : -1;
-        if (chosen >= 0 && current >= 0 && exercise(current)) current = chosen;     // any exercise is the picked one
+        if (chosen >= 0 && exercise(chosen) && current >= 0 && exercise(current)) current = chosen;     // any exercise is the picked one
         certain = current == previous || (chosen >= 0 && current == chosen) ? current : -1;
         ready = true;
         if (current >= 0) seconds[current] += STEP_SECONDS;
