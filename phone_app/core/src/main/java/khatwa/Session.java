@@ -38,6 +38,31 @@ public final class Session {
 
     public synchronized void setGoals(String json) { goals = json; }
 
+    private int chosen = -1;                            // the exercise that the person picked, or -1: the model finds it
+
+    /**
+     * Pick mode: only this exercise counts. The model still decides whether the person is exercising at all,
+     * so walking to the mat adds nothing. An empty name goes back to finding the exercise.
+     */
+    public synchronized boolean choose(String exercise) {
+        int found = -1;
+        for (int i = 0; i < model.classes.length; i++) if (model.classes[i].equals(exercise) && exercise(i)) found = i;
+        if (found < 0 && !exercise.isEmpty()) return false;
+        chosen = found;
+        current = certain = -1;
+        for (ArrayDeque<Double> waiting : uncounted) waiting.clear();
+        return true;
+    }
+
+    public synchronized String chosen() { return chosen < 0 ? "" : model.classes[chosen]; }
+
+    private boolean exercise(int i) {
+        String name = model.classes[i];
+        if (name.equals("plk")) return true;
+        for (Counter counter : counters) if (counter.activity.equals(name)) return true;
+        return false;
+    }
+
     /** Starts a new workout with the same model. */
     public void reset() {
         sensors.restart();
@@ -126,7 +151,8 @@ public final class Session {
         int best = Model.best(average);
         int previous = current;
         current = average[best] >= SURE ? best : -1;
-        certain = current == previous ? current : -1;
+        if (chosen >= 0 && current >= 0 && exercise(current)) current = chosen;     // any exercise is the picked one
+        certain = current == previous || (chosen >= 0 && current == chosen) ? current : -1;
         ready = true;
         if (current >= 0) seconds[current] += STEP_SECONDS;
         boolean resting = current >= 0 && (is("sit") || is("std"));
@@ -160,7 +186,7 @@ public final class Session {
         }
         text.append("},\"repetitions\":{");
         for (int i = 0; i < counters.length; i++) text.append(i > 0 ? "," : "").append('"').append(counters[i].activity).append("\":").append(repetitions[i] / counters[i].movements);
-        text.append("},\"goals\":").append(goals).append(",\"classes\":\"").append(String.join(",", model.classes)).append("\",\"timeline\":\"").append(timeline.substring(Math.max(0, timeline.length() - 240)));
+        text.append("},\"chosen\":\"").append(chosen()).append("\",\"goals\":").append(goals).append(",\"classes\":\"").append(String.join(",", model.classes)).append("\",\"timeline\":\"").append(timeline.substring(Math.max(0, timeline.length() - 240)));
         return text.append(String.format(Locale.US, "\",\"walkGoal\":%d,\"stairsGoal\":%d,\"longestStill\":%.0f}", walkGoal, stairsGoal, longestStill)).toString();
     }
 }

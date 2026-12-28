@@ -21,6 +21,7 @@ final class Coach {
     void follow(Session session, Map<String, Integer> goals, boolean voice) {
         for (String[] exercise : EXERCISES) {
             String id = exercise[0];
+            if (!session.chosen().isEmpty() && !session.chosen().equals(id)) continue;
             boolean plank = id.equals("plk");
             int now = plank ? (int) session.held(id) : session.repetitions(id);
             Integer last = before.put(id, now);

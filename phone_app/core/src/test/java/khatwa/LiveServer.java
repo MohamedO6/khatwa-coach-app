@@ -7,7 +7,7 @@ import java.nio.file.Path;
 
 /**
  * Runs the phone code on a laptop with readings that arrive now: time,stream,x,y,z on each input line.
- * A line with the word "new" starts a new workout. Arguments: model.bin, web folder, port, code.
+ * A line with the word "new" starts a new workout, and "choose sqt" counts only squats. Arguments: model.bin, web folder, port, code.
  */
 public final class LiveServer {
     public static void main(String[] args) throws Exception {
@@ -18,6 +18,7 @@ public final class LiveServer {
         BufferedReader in = new BufferedReader(new InputStreamReader(System.in));
         for (String line = in.readLine(); line != null; line = in.readLine()) {
             if (line.equals("new")) { session.reset(); continue; }
+            if (line.startsWith("choose ")) { session.choose(line.substring(7)); continue; }
             String[] part = line.split(",");
             session.reading(Integer.parseInt(part[1]), Double.parseDouble(part[0]), Float.parseFloat(part[2]), Float.parseFloat(part[3]), Float.parseFloat(part[4]));
             if (!session.update()) continue;

@@ -60,13 +60,15 @@ public final class WebPage {
             OutputStream out = open.getOutputStream();
             if (request.length < 2 || !request[0].equals("GET")) { send(out, "405 Not allowed", "text/plain", new byte[0]); return; }
             String path = request[1].split("\\?")[0], query = request[1].contains("?") ? request[1].substring(request[1].indexOf('?') + 1) : "";
-            if (path.equals("/live")) {
-                if (!query.equals("code=" + code)) {
+            if (path.equals("/live") || path.equals("/choose")) {
+                if (!query.equals("code=" + code) && !(path.equals("/choose") && query.startsWith("code=" + code + "&exercise="))) {
                     Thread.sleep(500);      // makes guessing slow
                     send(out, "403 Wrong code", "text/plain", "Wrong code".getBytes(StandardCharsets.UTF_8));
                     return;
                 }
-                stream(out);
+                if (path.equals("/live")) { stream(out); return; }
+                boolean known = session.choose(query.substring(query.lastIndexOf('=') + 1));
+                send(out, known ? "200 OK" : "400 Unknown exercise", "text/plain", new byte[0]);
                 return;
             }
             String name = path.equals("/") ? "live.html" : path.substring(1);

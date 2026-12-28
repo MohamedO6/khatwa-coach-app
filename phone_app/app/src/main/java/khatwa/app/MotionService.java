@@ -33,6 +33,7 @@ public final class MotionService extends Service implements SensorEventListener 
     static volatile String code = "", error = "";
     static volatile long began;             // when this workout started, in milliseconds
     static volatile boolean voice = true;
+    static volatile String chosen = "";     // the picked exercise; empty: the model finds it
     static volatile Map<String, Integer> goals = new HashMap<>();
 
     private HandlerThread sensorThread, modelThread;
@@ -78,6 +79,7 @@ public final class MotionService extends Service implements SensorEventListener 
     private void load() {
         try {
             Session created = new Session(new Model(getAssets().open("model.bin")));
+            created.choose(chosen);
             created.setGoals(new org.json.JSONObject(goals).toString());
             page = new WebPage(created, name -> getAssets().open("web/" + name), code, PORT);
             session = created;

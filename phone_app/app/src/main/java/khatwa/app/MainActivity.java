@@ -47,7 +47,7 @@ public final class MainActivity extends Activity {
     private final class Phone {
         private volatile boolean on = MotionService.session != null;
 
-        @JavascriptInterface public void start(String goals) {
+        @JavascriptInterface public void start(String goals, String exercise) {
             Map<String, Integer> chosen = new HashMap<>();
             try {
                 JSONObject all = new JSONObject(goals);
@@ -59,6 +59,7 @@ public final class MainActivity extends Activity {
                 chosen.clear();
             }
             MotionService.goals = chosen;
+            MotionService.chosen = exercise;
             MotionService.error = "";
             on = true;
             runOnUiThread(() -> startForegroundService(new Intent(MainActivity.this, MotionService.class)));
